@@ -21,8 +21,10 @@ def picture_bytes():
 
 def main():
     picture = picture_bytes()
-    if not picture.startswith(b"\xff\xd8\xff"):
-        raise ValueError("picture.b64 does not hold a JPEG picture")
+    if not picture.startswith(b"\xff\xd8\xff") or not picture.endswith(b"\xff\xd9"):
+        raise ValueError("picture.b64 does not hold a whole JPEG picture")
+    if len(picture) > 1024 * 1024:
+        raise ValueError("picture exceeds the 1 MiB gate")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.png"), "wb") as f:
